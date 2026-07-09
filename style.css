@@ -1,0 +1,53 @@
+<?php
+session_start();
+
+$cart = $_SESSION['cart'] ?? [];
+
+$conn = new mysqli("localhost", "root", "", "admin_db");
+if ($conn->connect_error) {
+    die("Connection failed");
+}
+
+$orderSuccess = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
+    $name = mysqli_real_escape_string($conn, $_POST['name']);
+    $email = mysqli_real_escape_string($conn, $_POST['email']);
+    $phone = mysqli_real_escape_string($conn, $_POST['phone']);
+    $address = mysqli_real_escape_string($conn, $_POST['address']);
+    $payment = mysqli_real_escape_string($conn, $_POST['payment']);
+    $total = $_POST['total'];
+    $status = "Pending";
+
+    $order_sql = "INSERT INTO orders (name, email, phone, address, payment_method, total_amount, status)
+                  VALUES ('$name', '$email', '$phone', '$address', '$payment', '$total', '$status')";
+
+    if (mysqli_query($conn, $order_sql)) {
+        $order_id = mysqli_insert_id($conn);
+
+        foreach ($cart as $book_id => $qty) {
+            mysqli_query($conn, "INSERT INTO order_items (order_id, book_id, quantity)
+                                 VALUES ($order_id, $book_id, $qty)");
+            mysqli_query($conn, "UPDATE books SET stock = stock - $qty WHERE id = $book_id");
+        }
+
+        unset($_SESSION['cart']);
+        $orderSuccess = true;
+    }
+}
+?>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<?php if ($orderSuccess): ?>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'success',
+                title: 'Order Placed!',
+                text: 'Your order has been placed successfully.',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                window.location.href = 'home.php';
+            });
+        });
+    </script>
+<?php endif; ?>

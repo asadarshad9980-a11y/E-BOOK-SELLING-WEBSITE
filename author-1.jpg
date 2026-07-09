@@ -1,0 +1,499 @@
+<?php
+session_start();
+// Database connection
+$servername = "localhost";
+$username = "root";
+$password = "";
+$dbname = "admin_db";
+
+$conn = mysqli_connect($servername, $username, $password, $dbname);
+if ($conn->connect_error) {
+  die("Connection failed: " . $conn->connect_error);
+}
+$featured_ids = [14, 15, 25, 38, 34];
+$id_list = implode(',', $featured_ids);
+
+// Fetch only those books
+$sql = "SELECT * FROM books WHERE id IN ($id_list)";
+$result = $conn->query($sql); // ✅ yeh line zaroor honi chahiye
+
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNest</title>
+
+  <!-- CSS and Fonts -->
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+
+  <style>
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      justify-content: center;
+      padding: 0 60px;
+      margin: 0 auto;
+      max-width: 1400px;
+      box-sizing: border-box;
+    }
+
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 260px;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background-color: #fff;
+    }
+
+    .card .content {
+      padding: 15px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card .book_name {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .card .description {
+      font-size: 14px;
+      color: #666;
+      flex-grow: 1;
+      margin-bottom: 12px;
+    }
+
+    .card .price-stock {
+      font-weight: bold;
+      font-size: 16px;
+      color: #2a9d8f;
+      margin-bottom: 10px;
+    }
+
+    .card button {
+      background: black;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 16px !important;
+      transition: background 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .card button:hover {
+      background: red !important;
+    }
+
+    .out-of-stock {
+      background: #ccc !important;
+      cursor: not-allowed !important;
+    }
+
+    .review-section .card {
+      border: none;
+      border-radius: 10px;
+      background: #fff;
+      transition: transform 0.3s;
+    }
+
+    .review-section .card:hover {
+      transform: translateY(-5px);
+    }
+
+    section {
+      padding-left: 15px;
+      padding-right: 15px;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 1200px;
+    }
+  </style>
+</head>
+
+<body>
+  <?php
+  include_once("./navbar.php");
+  ?>
+
+
+  <!-- Carousel Section -->
+  <div class="container-fluid p-0">
+    <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"
+          aria-current="true"></button>
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="./imgs/book4.jpg" class="d-block w-100 h-100" alt="Dream House" />
+          <div class="carousel-caption">
+            <h5>
+              <?php
+
+              if (isset($_SESSION['user_name'])) {
+                echo "Welcome, " . htmlspecialchars($_SESSION['user_name']) . "!";
+              } else {
+                echo "Welcome to BookNest!";
+              }
+              ?>
+
+
+            </h5>
+            <h5>Discover Limitless Stories</h5>
+            <p>Thousands of eBooks at your fingertips – anytime, anywhere. </p>
+
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="./imgs/book2.jpg" class="d-block w-100 h-100" alt="Dedicated Construction" />
+          <div class="carousel-caption">
+            <h5>Read Smarter, Live Better</h5>
+            <p>Upgrade your shelf with digital books that move with you.</p>
+
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="./imgs/book1.jpg" class="d-block w-100 h-100" alt="Best Construction" />
+          <div class="carousel-caption">
+            <h5>Your Journey Begins with a Book</h5>
+            <p> Start a new adventure today – dive into our eBook collection.</p>
+
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions"
+        data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions"
+        data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </div>
+  </header>
+
+
+  <!-- About Section -->
+  <section class="about">
+    <div class="container text-center mt-5 mb-3">
+      <div>
+        <h1 style="font-family: Dancing Script;">About <spam class="text-danger">Us</spam>
+        </h1>
+        <hr class="w-25 m-auto">
+      </div>
+    </div>
+  </section>
+  <p style="text-align: center; font-size: 20px;" class="mb-5">
+    BookNest opens the door to endless learning and imagination.
+    Your digital library for stories, knowledge, and inspiration—anytime, anywhere.
+
+  </p>
+
+
+  <section id="about" class="about-section-padding">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 col-md-12 col-12">
+          <div class="about-img">
+            <img src="./imgs/pexels-emrecan-2079451.jpg" class="img-fluid">
+          </div>
+
+        </div>
+        <div class="col-lg-8 col-md-12 col-12 ps-lg-5 mt-5 mb-5">
+          <div class="about-text ">
+            <p style="font-size: 20px; margin-top:10px;">BookNest is more than just an eBook store—it's a
+              digital sanctuary
+              for readers,
+              learners, and
+              dreamers alike. We are committed to making literature and knowledge accessible to everyone,
+              regardless of location or background. Our platform offers a diverse collection of eBooks
+              across multiple genres, including fiction, academic resources, self-help, biographies, and
+              more—carefully curated to meet the needs of students, professionals, and casual readers.</p>
+            <p style="font-size: 20px;">
+              At BookNest, we believe in the power of books to transform minds and shape futures. That’s
+              why we focus on creating a seamless digital reading experience that’s both user-friendly and
+              visually engaging. With a few simple clicks, users can explore, purchase, and start reading
+              their favorite books on any device, anytime they want.</p>
+            <p style=" font-size: 20px;">
+              Our mission is rooted in innovation, education, and inclusivity. We strive to bridge the gap
+              between traditional reading and modern convenience, offering affordable and eco-friendly
+              alternatives to printed books. Whether you're looking to expand your knowledge, escape into
+              a story, or build your personal library—BookNest is here to support your journey every step
+              of the way.</p>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+
+  <section id="services" class="services section-padding mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="section-header text-center mt-5 ">
+            <h1 style="font-family: Dancing Script;">Featured <spam class="text-danger">Books</spam>
+            </h1>
+            <hr class="w-25 m-auto mb-3">
+            <p>At BookNest, our book sets are handpicked to offer depth, diversity, and delight — perfect
+              for readers who crave more than just a story.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-container mt-5">
+        <?php
+        if ($result->num_rows > 0) {
+          while ($row = $result->fetch_assoc()) {
+            echo '<div class="card">';
+            echo '<img src="../uploads/' . htmlspecialchars($row['image']) . '" alt="' . htmlspecialchars($row['book_name']) . '">';
+            echo '<div class="content">';
+            echo '<div class="book_name">' . htmlspecialchars($row['book_name']) . '</div>';
+            echo '<div class="price-stock">Price: Rs.' . number_format($row['price'], 2) . '</div>';
+            if ($row['stock'] > 0) {
+              echo '<form class="add-to-cart-form" style="margin-top: 10px;">';
+              echo '<input type="hidden" name="book_id" value="' . $row['id'] . '">';
+              echo '<button type="submit" style="background: black; color: white; border: none; border-radius: 4px; padding: 10px; cursor: pointer; font-size: 16px; width: 100%;">Add to Cart</button>';
+              echo '</form>';
+            } else {
+              echo '<button class="out-of-stock" disabled>Out of Stock</button>';
+            }
+            echo '<a href="detailspage.php?pid=' . $row['id'] . '" style="margin-top: 10px; background: black; color: white; border: none; border-radius: 4px; padding: 10px; cursor: pointer; font-size: 16px; text-align:center; text-decoration: none; display:block;" onmouseover="this.style.background=\'red\'" onmouseout="this.style.background=\'black\'">Show Description</a>';
+
+            echo '</div></div>';
+          }
+        } else {
+          echo "<p>No featured books found.</p>";
+        }
+        $conn->close();
+        ?>
+      </div>
+      <section style="margin-top:100px;" class="benefits-section mb-5">
+        <div class="container text-center">
+          <div class="text-center mb-5">
+            <h1 style="font-family: Dancing Script;">Benefits of <span class="text-danger">BookNest</span>
+            </h1>
+            <hr class="w-25 m-auto">
+            <p class="text-muted mt-3">Why readers prefer BookNest over traditional bookstores.</p>
+          </div>
+
+          <div class="row g-5">
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-tablet-screen-button text-danger mb-3"
+                    style="font-size: 2rem;"></i>
+                  <h5 class="card-title">Instant Access</h5>
+                  <p class="card-text text-muted">Start reading your purchased books immediately on
+                    any device, no waiting or shipping required.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-wallet text-danger mb-3" style="font-size: 2rem;"></i>
+                  <h5 class="card-title">Affordable Pricing</h5>
+                  <p class="card-text text-muted">Access high-quality books at budget-friendly prices,
+                    perfect for students and avid readers alike.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-globe text-danger mb-3" style="font-size: 2rem;"></i>
+                  <h5 class="card-title">Global Reach</h5>
+                  <p class="card-text text-muted">No matter where you are, BookNest is accessible to
+                    you 24/7 with just an internet connection.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-leaf text-danger mb-3" style="font-size: 2rem;"></i>
+                  <h5 class="card-title">Eco-Friendly</h5>
+                  <p class="card-text text-muted">Reduce your carbon footprint with digital books that
+                    save paper and printing energy.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-book-open-reader text-danger mb-3"
+                    style="font-size: 2rem;"></i>
+                  <h5 class="card-title">Wide Variety</h5>
+                  <p class="card-text text-muted">Explore thousands of titles across genres like
+                    fiction, self-help, academics, and more.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                  <i class="fa-solid fa-headset text-danger mb-3" style="font-size: 2rem;"></i>
+                  <h5 class="card-title">24/7 Support</h5>
+                  <p class="card-text text-muted">We’re here to help whenever you need it. Our
+                    customer support is just a click away.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <section style="margin-top: 100px;" class="review-section  mb-5">
+        <div class="text-center mb-5">
+          <h1 style="font-family: Dancing Script;">What Our <span class="text-danger">Readers Say</span>
+          </h1>
+          <hr class="w-25 m-auto">
+          <p class="text-muted mt-3">Feedback from our valued BookNest users.</p>
+        </div>
+
+        <div class="row justify-content-center">
+          <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+              <div class="d-flex align-items-center mb-3">
+                <img src="./imgs/b1.jpg" alt="User" class="rounded-circle me-3" width="60" height="60">
+                <div>
+                  <h5 class="mb-0">Ali Raza</h5>
+                  <small class="text-muted">Student</small>
+                </div>
+              </div>
+              <p class="text-muted">"BookNest has transformed my learning experience. The collection
+                is diverse and the checkout process is super smooth."</p>
+              <div>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star-half-alt text-warning"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+              <div class="d-flex align-items-center mb-3">
+                <img src="./imgs/g1.jpg" alt="User" class="rounded-circle me-3" width="60" height="60">
+                <div>
+                  <h5 class="mb-0">Sana Khan</h5>
+                  <small class="text-muted">Book Lover</small>
+                </div>
+              </div>
+              <p class="text-muted">"The user interface is very elegant. I love the featured books and
+                how easy it is to find great reads."</p>
+              <div>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="far fa-star text-warning"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+              <div class="d-flex align-items-center mb-3">
+                <img src="./imgs/b2.jpg" alt="User" class="rounded-circle me-3" width="60" height="60">
+                <div>
+                  <h5 class="mb-0">Ahmed Nawaz</h5>
+                  <small class="text-muted">Entrepreneur</small>
+                </div>
+              </div>
+              <p class="text-muted">"BookNest is my go-to for business books. The descriptions and
+                quick access help me save time and stay informed."</p>
+              <div>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star text-warning"></i>
+                <i class="fas fa-star-half-alt text-warning"></i>
+                <i class="far fa-star text-warning"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+
+  <?php
+  include_once("./footer.php");
+  ?>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.add-to-cart-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const formData = new FormData(form);
+          fetch('add_to_cart.php', {
+              method: 'POST',
+              body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+              if (data.status === 'success') {
+                // ✅ Update cart badge count
+                const cartCountElement = document.getElementById(
+                  'cart-count');
+                if (cartCountElement) {
+                  cartCountElement.textContent = data.count;
+                }
+              }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+      });
+    });
+  </script>
+
+
+</body>
+
+</html>
